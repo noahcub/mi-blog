@@ -3,10 +3,7 @@ title: Nextcloud y proxy inverso swag
 date: 2023-02-27 07:00:00 +0100
 draft: false
 categories:
-    - Nas
-categories:
-   - Nas
-   - Unraid
+    - Unraid
 tags:
    - Admin
 weight: 1
