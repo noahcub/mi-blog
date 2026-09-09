@@ -1288,9 +1288,11 @@ sudo nano /etc/logrotate.d/traefik
 
 #Pegamos lo siguiente:
 /home/MI_USUARIO/traefik-crowdsec/traefik/logs/*.log {
-    daily
-    rotate 7
+#    daily
+# O ponenmos daily o ponemos size. Si ponemos size siempre tendrá prioridad sobre daily
+# y hasta que no se superen los 50M no se hará la rotación
     size 50M
+    rotate 7
     compress
     delaycompress
     missingok
@@ -1298,6 +1300,7 @@ sudo nano /etc/logrotate.d/traefik
     copytruncate
 }
 ```
+
 ```bash
 #Explicación:
 daily: rota los logs cada día.
@@ -1315,6 +1318,47 @@ sudo logrotate -f /etc/logrotate.d/traefik
 
 error: skipping "/home/noe/traefik-crowdsec/traefik/logs/access.log" because parent directory has insecure permissions (It's world writable or writable by group which is not "root") Set "su" directive in config file to tell logrotate which user/group should be used for rotation.
 ```
+
+Verificamos que el servicio está corriendo:
+```bash
+╰─ systemctl status logrotate.service    
+○ logrotate.service - Rotate log files
+     Loaded: loaded (/usr/lib/systemd/system/logrotate.service; static)
+     Active: inactive (dead) since Wed 2026-09-09 00:59:49 CEST; 7h ago
+ Invocation: d9f0eca70c2d4f41884c53e73bf92f42
+TriggeredBy: ● logrotate.timer
+       Docs: man:logrotate(8)
+             man:logrotate.conf(5)
+    Process: 47787 ExecStart=/usr/sbin/logrotate /etc/logrotate.conf (code=exited, status=0/S>
+   Main PID: 47787 (code=exited, status=0/SUCCESS)
+   Mem peak: 2.3M
+        CPU: 148ms
+```
+Vemos que está inactivo. Esto es normal porque logrotate.service es un servicio tipo oneshot: se ejecuta, hace su trabajo, termina con éxito (status=0/SUCCESS) y queda inactivo hasta la próxima vez que lo dispare logrotate.timer.  
+Verificamos el timer:
+```bash
+systemctl status logrotate.timer
+● logrotate.timer - Daily rotation of log files
+     Loaded: loaded (/usr/lib/systemd/system/logrotate.timer; enabled; preset: enabled)
+     Active: active (waiting) since Tue 2026-09-08 19:49:10 CEST; 12h ago
+ Invocation: 2bb23a588a074439997efa828fd4be16
+    Trigger: Thu 2026-09-10 00:57:36 CEST; 16h left
+   Triggers: ● logrotate.service
+       Docs: man:logrotate(8)
+             man:logrotate.conf(5)
+
+Warning: some journal files were not opened due to insufficient permissions.
+
+
+systemctl list-timers | grep logrotate
+Thu 2026-09-10 00:57:36 CEST    16h Wed 2026-09-09 00:59:49 CEST       7h ago logrotate.timer              logrotate.service
+```
+Eso confirma que el timer está bien configurado y funcionando:  
+
+Próxima ejecución: jueves 10/09/2026 a las 00:57:36 (en ~16h)  
+Última ejecución: miércoles 09/09/2026 a las 00:59:49 (hace 7h) — coincide con el Active: inactive (dead) since...  
+
+
 
 Este error se produce porque logrotate es muy tiquismikis con los permisos. Yo lo he solucionado de la siguiente forma:
 ```bash
