@@ -169,7 +169,26 @@ style = "bold green"
 - `history` en zsh solo muestra los últimos 16 comandos; `history 1` muestra todo.
 - Con `HIST_IGNORE_ALL_DUPS` se borran los comandos repetidos, por eso faltan números en la lista.
 - Con `HIST_IGNORE_SPACE` no se guardan los comandos que empiezan por espacio.
-- Para conservar repetidos no consecutivos, cambiar a `setopt HIST_IGNORE_DUPS`.
+- Para conservar repetidos no consecutivos, cambiar a `setopt HIST_IGNORE_DUPS`.  
+  
+Comdando útiles con el historial:
+
+```toml
+history 1 # Ver el historial  completo
+
+history -i 1      # con fecha y hora (formato ISO)
+history -E 1      # con fecha y hora (formato europeo dd.mm.aaaa)
+history -10       # solo los últimos 10
+```
+
+# Podemos modificar nuestro alias para ver el historial completo:
+```toml
+alias h='history 1'
+alias hgrep='history 1 | grep'
+
+# Cargamos la nueva configuración
+exec zsh
+```
 
 ## 8. ¿Y Oh My Zsh?
 
