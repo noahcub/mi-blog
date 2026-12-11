@@ -181,7 +181,7 @@ history -E 1      # con fecha y hora (formato europeo dd.mm.aaaa)
 history -10       # solo los últimos 10
 ```
 
-# Podemos modificar nuestro alias para ver el historial completo:
+Podemos modificar nuestro alias para ver el historial completo:
 ```toml
 alias h='history 1'
 alias hgrep='history 1 | grep'
